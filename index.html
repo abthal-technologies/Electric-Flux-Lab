@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Electric Flux Lab · Abthal Technologies</title>
+<meta name="claude:search" content="Interactive 3D electric flux simulator for Gauss’s law. Move a point charge around a sphere, hemisphere, cylinder, cube, cuboid, cone or torus and see field lines, flux as a fraction of q/ε₀, solid angle and a prediction quiz. Dark 3D stage, mobile friendly, with Tamil subtitles. Dashed copies complete the closed surface and each face of the shape can be selected to see its flux. Made by Abthal Technologies Pvt, Akkaraipattu, Sri Lanka.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--ink:#0f172a;--mut:#5b6678;--line:#dfe4ee;--ac:#4f46e5;--ac2:#0891b2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141b2f;--ink:#e8ecf6;--mut:#94a0b8;--line:#25304a;--ac:#6366f1;--ac2:#22d3ee}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b2f;--ink:#e8ecf6;--mut:#94a0b8;--line:#25304a;--ac:#6366f1;--ac2:#22d3ee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Noto Sans Tamil","Nirmala UI",Latha,sans-serif;-webkit-text-size-adjust:100%}
+header{display:flex;gap:12px;align-items:center;padding:12px 14px;max-width:1200px;margin:auto}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));font-size:22px;flex:none}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 8px}.sub{margin:0;color:var(--mut);font-size:13px}
+.t small,small.t{display:block;font-size:.78em;color:var(--mut);font-weight:400;line-height:1.25;margin-top:1px}
+main{display:grid;gap:12px;padding:0 12px 24px;max-width:1200px;margin:auto}
+.stage{position:sticky;top:0;z-index:5;height:44vh;min-height:290px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b2550,#080c1c 72%);box-shadow:0 8px 30px #0005}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:12px;top:9px;color:#e8ecf6;pointer-events:none;text-shadow:0 1px 6px #000}
+.hud small{color:#aab4cf!important}
+.big{font-size:27px;font-weight:700;color:#fbbf24;line-height:1.15}.num{font-size:13px;color:#a7f3d0}
+.hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#9fb0d0;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:6px 11px;font:inherit;font-size:13px;text-align:center;cursor:pointer;min-height:40px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.chip.on small{color:#e0e7ff}
+.row{display:grid;grid-template-columns:24px 1fr 46px;align-items:center;gap:8px;margin:6px 0}
+.row b{color:var(--ac)}.row output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--bg);border-radius:12px;padding:9px 11px}.st b{display:block;font-size:17px;margin-top:3px;word-break:break-word}
+.why{background:var(--bg);border-left:3px solid var(--ac2);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.sw input{width:22px;height:22px;accent-color:var(--ac)}
+.res{margin-top:8px;font-weight:600}.ok{color:#16a34a}.no{color:#dc2626}
+button.rs{margin-top:6px;width:100%}
+.f{font-size:17px;font-weight:600;text-align:center;margin:6px 0}
+.brand{font-size:13px;font-weight:700;letter-spacing:.2px;color:var(--ac)}
+.wm{position:absolute;right:10px;top:9px;font-size:11px;font-weight:600;color:#8fa0c8;opacity:.85;pointer-events:none;letter-spacing:.4px}
+.frow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 11px;margin:5px 0;font:inherit;font-size:14px;cursor:pointer}
+.frow.on{border-color:#34d399;box-shadow:0 0 0 2px #34d39955}.fv{text-align:right;font-weight:600}
+footer{max-width:1200px;margin:0 auto;padding:14px 14px 30px;text-align:center;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}footer b{color:var(--ink);font-size:15px}
+@media(min-width:900px){main{grid-template-columns:1.2fr 1fr;align-items:start}.stage{top:12px;height:calc(100vh - 110px)}.big{font-size:34px}}
+</style></head><body>
+<header><div class="logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-label="Abthal"><path d="M16 4 4 28h5l2.2-5h9.6l2.2 5h5L16 4Zm-3.2 15L16 11.5 19.2 19h-6.4Z" fill="#fff"/></svg></div><div><div class="brand t">Abthal Technologies Pvt<small>அப்தால் டெக்னாலஜிஸ் பிரைவேட்</small></div><h1 class="t">Electric Flux Lab<small>மின்பாய்வு ஆய்வகம்</small></h1><p class="sub t">Gauss’s Law · Interactive 3D<small>காஸ் விதி · ஊடாடும் 3D</small></p></div></header>
+<main>
+<section class="stage" id="stage"><canvas id="c"></canvas>
+<div class="hud"><div class="t" style="font-size:12px">Flux through surface<small>பரப்பின் வழி மின்பாய்வு</small></div><div class="big" id="hf"></div><div class="num" id="hn"></div><div class="num" id="hc" style="color:#6ee7b7"></div></div><div class="wm">Abthal Technologies</div>
+<div class="hint t">Drag to rotate · pinch to zoom<small>சுழற்ற இழுக்கவும் · பெரிதாக்க கிள்ளவும்</small></div></section>
+<div>
+<div class="card"><h2 class="t">Shape<small>வடிவம்</small></h2><div class="chips" id="shapes"></div></div>
+<div class="card"><h2 class="t">Charge position<small>மின்னூட்ட நிலை</small></h2><div class="chips" id="pres"></div>
+<div class="row"><b>x</b><input type="range" id="sx" min="-3" max="3" step="0.05"><output id="ox"></output></div>
+<div class="row"><b>y</b><input type="range" id="sy" min="-3" max="3" step="0.05"><output id="oy"></output></div>
+<div class="row"><b>z</b><input type="range" id="sz" min="-3" max="3" step="0.05"><output id="oz"></output></div>
+<div class="row" style="grid-template-columns:1fr"><span class="t">Charge q (nC)<small>மின்னூட்டம் q (nC)</small></span></div>
+<div class="row" style="grid-template-columns:1fr 50px"><input type="range" id="sq" min="-10" max="10" step="0.5" value="1"><output id="oq"></output></div></div>
+<div class="card"><h2 class="t">Results<small>முடிவுகள்</small></h2><div class="grid">
+<div class="st t">Flux Φ (N·m²/C)<small>மின்பாய்வு Φ</small><b id="vA"></b></div>
+<div class="st t">Fraction of q/ε₀<small>q/ε₀ இன் பின்னம்</small><b id="vB"></b></div>
+<div class="st t">Solid angle Ω<small>திண்மக் கோணம் Ω</small><b id="vC"></b></div>
+<div class="st t">Lines through surface<small>பரப்பின் வழிக் கோடுகள்</small><b id="vD"></b></div></div></div>
+<div class="card"><h2 class="t">Face flux<small>முகங்களின் மின்பாய்வு</small></h2><p class="t" style="margin:0 0 6px;font-size:13px">Tap a face here or on the 3D shape.<small>இங்கே அல்லது 3D வடிவத்தில் ஒரு முகத்தைத் தொடவும்.</small></p><div id="faces"></div><div class="why" id="fsum"></div></div>
+<div class="card"><h2 class="t">Think deeper<small>ஆழமாக சிந்தி</small></h2><div class="why" id="why"></div>
+<div class="why" id="sym"></div>
+<div class="sw"><span class="t">Quiz mode (hide the answer)<small>வினாடி வினா (விடையை மறை)</small></span><input type="checkbox" id="qz"></div>
+<div class="t" style="font-size:13px">Predict the flux<small>மின்பாய்வைக் கணிக்கவும்</small></div><div class="chips" id="pred" style="margin-top:6px"></div><div class="res t" id="pr"></div></div>
+<div class="card"><h2 class="t">Display<small>காட்சி</small></h2>
+<div class="sw"><span class="t">Auto-rotate<small>தானியங்கி சுழற்சி</small></span><input type="checkbox" id="ar" checked></div>
+<div class="sw"><span class="t">Complete the surface (dashed copies)<small>மேற்பரப்பை முழுமையாக்கு (கோடிட்ட படிகள்)</small></span><input type="checkbox" id="gh" checked></div>
+<div class="sw"><span class="t">Field lines<small>புலக்கோடுகள்</small></span><input type="checkbox" id="fl" checked></div>
+<div class="sw"><span class="t">Flow animation<small>ஓட்ட அசைவு</small></span><input type="checkbox" id="fa" checked></div>
+<div class="t" style="font-size:13px">Line density<small>கோடுகளின் அடர்த்தி</small></div><input type="range" id="nl" min="80" max="600" step="20" value="320"></div>
+<div class="card"><h2 class="t">Gauss’s Law<small>காஸ் விதி</small></h2><div class="f">Φ = ∮ E·dA = q<sub>enc</sub> / ε₀</div>
+<p class="t" style="margin:4px 0">Total flux through a closed surface depends only on the enclosed charge.<small>மூடிய பரப்பின் மொத்த மின்பாய்வு, உள்ளிருக்கும் மின்னூட்டத்தை மட்டுமே சார்ந்தது.</small></p>
+<p class="t" style="margin:8px 0 0">ε₀ = 8.854 × 10⁻¹² C²/N·m²<small>வெற்றிடத்தின் விடுதிறன்</small></p></div>
+</div></main>
+<footer class="t"><b>Abthal Technologies Pvt</b><small>அப்தால் டெக்னாலஜிஸ் பிரைவேட்</small><div style="margin-top:8px">Akkaraipattu, Ampara, Eastern Province, Sri Lanka</div><small>அக்கரைப்பற்று, அம்பாறை, கிழக்கு மாகாணம், இலங்கை</small><div style="margin-top:8px;font-size:12px">© 2026 Abthal Technologies Pvt. All rights reserved.</div><small>© 2026 அப்தால் டெக்னாலஜிஸ் பிரைவேட். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</small></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),E0=8.854e-12,eps=1e-3,tol=1e-9,PI=Math.PI;
+const T=(e,t)=>e+'<small>'+t+'</small>';
+const h=Math.hypot;
+const P=new THREE.Vector3(),tmp=new THREE.Vector3();
+const out=['Outside','வெளியே'],cen=['Center','மையம்'];
+const S={
+sphere:{n:['Sphere','கோளம்'],in:p=>p.lengthSq()<=1+tol,b:()=>mk(new THREE.SphereGeometry(1,40,28),1),pre:[[...cen,0,0,0],['Surface','பரப்பு',0,1,0],[...out,2.2,0,0]]},
+hemi:{n:['Hemisphere','அரைக்கோளம்'],in:p=>p.y>=-tol&&p.lengthSq()<=1+tol,b:()=>{const g=new THREE.Group();g.add(mk(new THREE.SphereGeometry(1,40,14,0,2*PI,0,PI/2),1),mk(new THREE.CircleGeometry(1,48).rotateX(-PI/2),0));return g},pre:[['Flat-face center','தட்டை முக மையம்',0,0,0],['Inside','உள்ளே',0,0.4,0],[...out,2.2,0,0]]},
+cyl:{n:['Cylinder','உருளை'],in:p=>Math.abs(p.y)<=0.8+tol&&h(p.x,p.z)<=1+tol,b:()=>mk(new THREE.CylinderGeometry(1,1,1.6,48),1),pre:[[...cen,0,0,0],['Top face center','மேல் முக மையம்',0,0.8,0],['Rim point','விளிம்புப் புள்ளி',1,0.8,0],[...out,2.2,0,0]]},
+cube:{n:['Cube','கனசதுரம்'],in:p=>Math.abs(p.x)<=1+tol&&Math.abs(p.y)<=1+tol&&Math.abs(p.z)<=1+tol,b:()=>mk(new THREE.BoxGeometry(2,2,2),0),pre:[[...cen,0,0,0],['Face center','முக மையம்',1,0,0],['Edge middle','விளிம்பு நடு',1,1,0],['Corner','மூலை',1,1,1],[...out,2.2,0,0]]},
+cub:{n:['Cuboid','செவ்வகக் கனம்'],in:p=>Math.abs(p.x)<=1.5+tol&&Math.abs(p.y)<=0.75+tol&&Math.abs(p.z)<=1+tol,b:()=>mk(new THREE.BoxGeometry(3,1.5,2),0),pre:[[...cen,0,0,0],['Face center','முக மையம்',1.5,0,0],['Edge middle','விளிம்பு நடு',1.5,0.75,0],['Corner','மூலை',1.5,0.75,1],[...out,2.6,0,0]]},
+cone:{n:['Cone','கூம்பு'],in:p=>p.y>=-1-tol&&p.y<=1+tol&&h(p.x,p.z)<=(1-p.y)/2+tol,b:()=>mk(new THREE.ConeGeometry(1,2,48),1),pre:[['Inside','உள்ளே',0,-0.5,0],['Base center','அடி மையம்',0,-1,0],['Apex','உச்சி',0,1,0],[...out,2.2,0,0]]},
+tor:{n:['Torus','வளையம்'],in:p=>(h(p.x,p.z)-1)**2+p.y*p.y<=0.16+tol,b:()=>mk(new THREE.TorusGeometry(1,0.4,20,56).rotateX(PI/2),1),pre:[['Hole center','துளை மையம்',0,0,0],['In the tube','குழாயினுள்',1,0,0],[...out,2.4,0,0]]}
+};
+function mk(g,w){const r=new THREE.Group();r.add(new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0x6366f1,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false,shininess:80})),new THREE.LineSegments(w?new THREE.WireframeGeometry(g):new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0xa5b4fc,transparent:true,opacity:w?.3:.95})));return r}
+const bx=(hx,hy,hz)=>({fc:q=>{const a=[Math.abs(q.x)/hx,Math.abs(q.y)/hy,Math.abs(q.z)/hz],i=a.indexOf(Math.max(...a));return i*2+(q.getComponent(i)<0?1:0)},
+fn:[['Right (+X)','வலது (+X)'],['Left (−X)','இடது (−X)'],['Top (+Y)','மேல் (+Y)'],['Bottom (−Y)','கீழ் (−Y)'],['Front (+Z)','முன் (+Z)'],['Back (−Z)','பின் (−Z)']],
+fg:()=>[new THREE.PlaneGeometry(2*hz,2*hy).rotateY(PI/2).translate(hx,0,0),new THREE.PlaneGeometry(2*hz,2*hy).rotateY(PI/2).translate(-hx,0,0),new THREE.PlaneGeometry(2*hx,2*hz).rotateX(PI/2).translate(0,hy,0),new THREE.PlaneGeometry(2*hx,2*hz).rotateX(PI/2).translate(0,-hy,0),new THREE.PlaneGeometry(2*hx,2*hy).translate(0,0,hz),new THREE.PlaneGeometry(2*hx,2*hy).translate(0,0,-hz)],
+mir:p=>[['x',hx],['y',hy],['z',hz]].filter(a=>Math.abs(Math.abs(p[a[0]])-a[1])<1e-6).map(a=>a[0])});
+Object.assign(S.cube,bx(1,1,1));Object.assign(S.cub,bx(1.5,.75,1));
+Object.assign(S.cyl,{fc:q=>Math.abs(q.y)/.8>h(q.x,q.z)?(q.y>0?0:1):2,fn:[['Top disc','மேல் வட்டம்'],['Bottom disc','கீழ் வட்டம்'],['Curved side','வளைந்த பக்கம்']],fg:()=>[new THREE.CircleGeometry(1,48).rotateX(-PI/2).translate(0,.8,0),new THREE.CircleGeometry(1,48).rotateX(PI/2).translate(0,-.8,0),new THREE.CylinderGeometry(1,1,1.6,48,1,true)],mir:p=>Math.abs(Math.abs(p.y)-.8)<1e-6&&h(p.x,p.z)<1-1e-6?['y']:[]});
+Object.assign(S.cone,{fc:q=>Math.abs(q.y+1)<Math.abs(h(q.x,q.z)-(1-q.y)/2)?0:1,fn:[['Base disc','அடி வட்டம்'],['Slanted side','சாய்ந்த பக்கம்']],fg:()=>[new THREE.CircleGeometry(1,48).rotateX(PI/2).translate(0,-1,0),new THREE.ConeGeometry(1,2,48,1,true)],mir:p=>Math.abs(p.y+1)<1e-6&&h(p.x,p.z)<1-1e-6?['y']:[]});
+Object.assign(S.hemi,{fc:q=>Math.abs(q.y)<Math.abs(q.length()-1)?0:1,fn:[['Flat face','தட்டை முகம்'],['Curved surface','வளைந்த பரப்பு']],fg:()=>[new THREE.CircleGeometry(1,48).rotateX(-PI/2),new THREE.SphereGeometry(1,40,14,0,2*PI,0,PI/2)],mir:p=>Math.abs(p.y)<1e-6&&p.length()<1-1e-6?['y']:[]});
+Object.assign(S.sphere,{fc:()=>0,fn:[['Whole surface','முழுப் பரப்பு']],fg:()=>[new THREE.SphereGeometry(1.003,40,28)],mir:()=>[]});
+Object.assign(S.tor,{fc:()=>0,fn:[['Whole surface','முழுப் பரப்பு']],fg:()=>[new THREE.TorusGeometry(1.003,.403,20,56).rotateX(PI/2)],mir:()=>[]});
+let ghGrp,fGrp,fMesh=[],fsel=-1,fr=[];
+const lab2=v=>{const a=Math.abs(v);if(a<5e-4)return'0';const n=1/a,r=Math.round(n),ok=Math.abs(n-r)/n<.03;return(ok?'':'≈ ')+(v<0?'−':'')+(ok?(r==1?'q/ε₀':'q/'+r+'ε₀'):'q/'+n.toFixed(1)+'ε₀')};
+function ghosts(){if(ghGrp){scene.remove(ghGrp);ghGrp=null}
+const ax=sh.mir(P),k=1<<ax.length;if(!$('gh').checked||!ax.length||Math.abs(k*f-1)>.02)return;
+ghGrp=new THREE.Group();for(let m=1;m<k;m++){const g=sh.b();ax.forEach((a,i)=>{if(m>>i&1){g.scale[a]=-1;g.position[a]=2*P[a]}});
+g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(0xf59e0b);o.material.opacity=.07}else if(o.isLineSegments){o.material=new THREE.LineDashedMaterial({color:0xfbbf24,dashSize:.09,gapSize:.06,transparent:true,opacity:.75});o.computeLineDistances()}});ghGrp.add(g)}scene.add(ghGrp)}
+function faces(){if(fGrp)scene.remove(fGrp);fGrp=new THREE.Group();fMesh=[];sh.fg().forEach((g,i)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x34d399,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));m.userData.i=i;fMesh.push(m);fGrp.add(m)});scene.add(fGrp)}
+function sel(i){fsel=i;fMesh.forEach((m,j)=>m.material.opacity=j==i?.55:0);facesUI()}
+function faceFlux(){const nF=sh.fn.length,r=new Array(nF).fill(0);if(nF==1){r[0]=f;return r}
+const at=(d,t)=>tmp.copy(d).multiplyScalar(t).add(P);
+for(const d of D){let a=eps;if(!sh.in(at(d,a))){let t=a,fd=0;while(t<8){const t2=t+.1;if(sh.in(at(d,t2))){let lo=t,hi=t2;for(let i=0;i<20;i++){const m=(lo+hi)/2;sh.in(at(d,m))?hi=m:lo=m}r[sh.fc(at(d,hi))]--;a=hi;fd=1;break}t=t2}if(!fd)continue}
+let lo=a,hi=8;for(let i=0;i<20;i++){const m=(lo+hi)/2;sh.in(at(d,m))?lo=m:hi=m}r[sh.fc(at(d,hi))]++}
+return r.map(v=>v/D.length)}
+function facesUI(){const q=+$('sq').value,hide=!revealed,el=$('faces');el.innerHTML='';let s=0;
+sh.fn.forEach((n,i)=>{s+=fr[i]||0;const b=document.createElement('button');b.className='frow'+(i==fsel?' on':'');b.innerHTML='<span class="t">'+T(n[0],n[1])+'</span><span class="fv t">'+(hide?'?':lab2(fr[i])+'<small>'+fmt(q*1e-9/E0*fr[i])+' N·m²/C</small>')+'</span>';b.onclick=()=>sel(i==fsel?-1:i);el.appendChild(b)});
+$('fsum').innerHTML=hide?'':T('Sum of all faces = '+lab2(s)+' = total flux','அனைத்து முகங்களின் கூட்டுத்தொகை = மொத்த மின்பாய்வு');
+$('hc').innerHTML=fsel<0||hide?'':sh.fn[fsel][0]+': '+lab2(fr[fsel])+' = '+fmt(q*1e-9/E0*fr[fsel])+' N·m²/C<br><span style="color:#aab4cf;font-size:11px">'+sh.fn[fsel][1]+'</span>'}
+const rc=new THREE.Raycaster();let dn=[0,0];
+function pick(e){const r=cv.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},camera);const hit=rc.intersectObjects(fMesh)[0];sel(hit?hit.object.userData.i:-1)}
+const dirs=n=>{const a=[],g=PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y);a.push(new THREE.Vector3(Math.cos(g*i)*r,y,Math.sin(g*i)*r))}return a};
+const D=dirs(3000);
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,100);
+scene.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,5,4);scene.add(dl);
+const grid=new THREE.GridHelper(10,20,0x3b4a7a,0x1e2848);grid.position.y=-1.8;scene.add(grid);
+const chg=new THREE.Group(),core=new THREE.Mesh(new THREE.SphereGeometry(.09,20,14),new THREE.MeshBasicMaterial({color:0xff5a4d})),halo=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),new THREE.MeshBasicMaterial({color:0xff5a4d,transparent:true,opacity:.25}));chg.add(core,halo);scene.add(chg);
+let th=.7,ph=1.2,dist=7.5,key='cube',sh,shapeObj,lineObj,pts,ptOff=[],ptD=[],revealed=true,f=0,predOK=null;
+const L=4.5;
+function cam(){camera.position.set(dist*Math.sin(ph)*Math.sin(th),dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));camera.lookAt(0,0,0)}
+function size(){const s=$('stage');renderer.setSize(s.clientWidth,s.clientHeight,false);camera.aspect=s.clientWidth/s.clientHeight;camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe($('stage'));
+const ptr=new Map();let pd=0;const cv=$('c');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0;dn=[e.clientX,e.clientY]});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+if(ptr.size==2){const q=[...ptr.entries()].find(([k])=>k!=e.pointerId)[1];const nd=Math.hypot(e.clientX-q[0],e.clientY-q[1]);if(pd)dist=Math.min(14,Math.max(3,dist*pd/nd));pd=nd}
+else{th-=(e.clientX-o[0])*.008;ph=Math.min(3,Math.max(.15,ph-(e.clientY-o[1])*.008))}
+ptr.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('pointerup',e=>{if(ptr.size==1&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6)pick(e);ptr.delete(e.pointerId);pd=0});
+cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);pd=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(14,Math.max(3,dist*(1+e.deltaY*.001)))},{passive:false});
+
+function frac(){let c=0;for(const d of D){tmp.copy(d).multiplyScalar(eps).add(P);if(sh.in(tmp))c++}return c/D.length}
+function lines(){
+if(lineObj){scene.remove(lineObj);lineObj.geometry.dispose()}
+if(pts){scene.remove(pts);pts.geometry.dispose()}
+const n=+$('nl').value,ds=dirs(n),K=40,pos=new Float32Array(n*K*6),col=new Float32Array(n*K*6),m=new THREE.Vector3();let o=0;
+ds.forEach(d=>{for(let k=0;k<K;k++){const t0=k/K*L,t1=(k+1)/K*L;m.copy(d).multiplyScalar((t0+t1)/2).add(P);const ins=sh.in(m),fd=(.3+.7*(1-t0/L))*(ins?1:.6),c=ins?[1,.75,.15]:[.13,.75,.9];
+pos.set([P.x+d.x*t0,P.y+d.y*t0,P.z+d.z*t0,P.x+d.x*t1,P.y+d.y*t1,P.z+d.z*t1],o);col.set([c[0]*fd,c[1]*fd,c[2]*fd,c[0]*fd,c[1]*fd,c[2]*fd],o);o+=6}});
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+lineObj=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:.07,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ptD=ds;ptOff=ds.map(()=>Math.random());scene.add(lineObj,pts);vis()}
+function vis(){lineObj.visible=$('fl').checked;pts.visible=$('fl').checked&&$('fa').checked}
+
+const fmt=v=>v===0?'0':(Math.abs(v)>=1e4||Math.abs(v)<.01?v.toExponential(3):v.toPrecision(4));
+function label(f){if(f<5e-4)return['0','0'];const n=1/f,r=Math.round(n);if([1,2,4,8].includes(r)&&Math.abs(n-r)/n<.01)return[r,r==1?'q/ε₀':'q/'+r+'ε₀'];return[0.5,'≈ q/'+n.toFixed(1)+'ε₀']}
+function update(){facesUI();
+const q=+$('sq').value;$('oq').textContent=q;core.material.color.set(q<0?0x38bdf8:0xff5a4d);halo.material.color.copy(core.material.color);
+const lb=label(f)[1],hide=!revealed,v=q*1e-9/E0*f,n=1/f;
+$('hf').textContent=hide?'Φ = ?':'Φ = '+lb;$('hn').textContent=hide?'':'= '+fmt(v)+' N·m²/C';
+$('vA').textContent=hide?'?':fmt(v);$('vB').textContent=hide?'?':(f<5e-4?'0':f.toFixed(4)+' ('+lb+')');
+$('vC').textContent=hide?'?':(4*PI*f).toFixed(3)+' sr';$('vD').textContent=hide?'?':(f*100).toFixed(1)+' %';
+let w;if(f>.995)w=T('Charge inside: every field line exits through the surface, so the full q/ε₀ passes.','மின்னூட்டம் உள்ளே: அனைத்து புலக்கோடுகளும் பரப்பின் வழி வெளியேறும்; முழு q/ε₀ பாயும்.');
+else if(f<5e-4){w=T('Charge outside: lines enter and also leave, so the net flux is zero.','மின்னூட்டம் வெளியே: கோடுகள் உள்நுழைந்து வெளியேறும்; நிகர மின்பாய்வு பூஜ்யம்.');
+if(key=='tor')w+=T('Surrounded is not enclosed: the hole lies outside the closed surface.','சூழ்ந்திருப்பது உள்ளடக்கம் அல்ல: துளை மூடிய பரப்பிற்கு வெளியே உள்ளது.')}
+else w=T('Charge on the surface: only lines going inward are counted.','மின்னூட்டம் பரப்பில்: உள்நோக்கிச் செல்லும் கோடுகள் மட்டுமே கணக்கில்.');
+$('why').innerHTML=hide?T('Predict first, then reveal.','முதலில் கணி, பிறகு பார்.'):w;
+const nn=Math.round(n*10)/10;
+$('sym').innerHTML=hide||f<5e-4?T('Symmetry trick: stack identical copies around the charge until they close up.','சமச்சீர் உத்தி: மின்னூட்டத்தைச் சுற்றி ஒத்த படிகளை மூடும் வரை அடுக்குங்கள்.'):T('Symmetry: '+nn+' identical copies would enclose the charge, so each gets 1/'+nn+' of q/ε₀.',nn+' ஒத்த படிகள் மின்னூட்டத்தை மூடும்; ஒவ்வொன்றும் q/ε₀ இன் 1/'+nn+' பங்கு பெறும்.');
+}
+function presets(){$('pres').innerHTML='';sh.pre.forEach(p=>{const b=document.createElement('button');b.className='chip t'+(P.distanceTo(tmp.set(p[2],p[3],p[4]))<1e-6?' on':'');b.innerHTML=T(p[0],p[1]);b.onclick=()=>{P.set(p[2],p[3],p[4]);sync();moved()};$('pres').appendChild(b)})}
+function sync(){['x','y','z'].forEach(a=>{$('s'+a).value=P[a];$('o'+a).textContent=(+P[a].toFixed(2))})}
+function moved(){chg.position.copy(P);f=frac();fr=faceFlux();ghosts();rv();presets();lines();update()}
+function rv(){revealed=!$('qz').checked;$('pr').innerHTML='';preds()}
+['x','y','z'].forEach(a=>$('s'+a).oninput=()=>{P[a]=+$('s'+a).value;sync();moved()});
+$('sq').oninput=update;$('gh').onchange=ghosts;$('nl').oninput=lines;$('fl').onchange=$('fa').onchange=vis;$('qz').onchange=()=>{rv();update()};
+function setShape(k){key=k;sh=S[k];if(shapeObj)scene.remove(shapeObj);shapeObj=sh.b();scene.add(shapeObj);fsel=-1;faces();const p=sh.pre[0];P.set(p[2],p[3],p[4]);sync();
+$('shapes').innerHTML='';Object.entries(S).forEach(([id,s])=>{const b=document.createElement('button');b.className='chip t'+(id==k?' on':'');b.innerHTML=T(s.n[0],s.n[1]);b.onclick=()=>setShape(id);$('shapes').appendChild(b)});moved()}
+function preds(){$('pred').innerHTML='';[['1','q/ε₀'],['2','q/2ε₀'],['4','q/4ε₀'],['8','q/8ε₀'],['0','0'],['x','Other · வேறு']].forEach(([id,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.onclick=()=>{
+const r=label(f),ans=f<5e-4?'0':(r[1][0]=='≈'?'x':String(r[0])),ok=ans==id;revealed=true;update();
+$('pr').innerHTML=ok?'<span class="ok">'+T('Correct!','சரி!')+'</span>':'<span class="no">'+T('Not quite. Answer: '+r[1],'சரியல்ல. விடை: '+r[1])+'</span>'};$('pred').appendChild(b)})}
+$('ar').checked=true;
+let tm=0;function loop(){requestAnimationFrame(loop);tm+=.016;if($('ar').checked&&!ptr.size)th+=.003;cam();
+if(pts&&pts.visible){const a=pts.geometry.attributes.position,q=+$('sq').value;for(let i=0;i<ptD.length;i++){let s=(tm*.45+ptOff[i])%1;if(q<0)s=1-s;const t=s*L,d=ptD[i];a.setXYZ(i,P.x+d.x*t,P.y+d.y*t,P.z+d.z*t)}a.needsUpdate=true}
+halo.scale.setScalar(1+.15*Math.sin(tm*4));renderer.render(scene,camera)}
+size();setShape('cube');loop();
+</script></body></html>
